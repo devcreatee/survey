@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Robux</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f0fdf4;
+            text-align: center;
+        }
+
+        .box {
+            background: white;
+            padding: 25px;
+            margin: 60px auto;
+            width: 420px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        button {
+            padding: 12px;
+            width: 95%;
+            margin-top: 10px;
+            font-size: 18px;
+            background: #10b981;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #059669;
+        }
+
+        .hidden { display: none; }
+
+        .num-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .num-btns button {
+            background: #e5e7eb;
+            color: black;
+            font-weight: bold;
+        }
+
+        .selected {
+            background: #10b981 !important;
+            color: white !important;
+        }
+
+        #progressBar {
+            width: 100%;
+            background: #ddd;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        #progress {
+            width: 0%;
+            height: 20px;
+            background: #10b981;
+            border-radius: 10px;
+        }
+
+        .danger-btn {
+            background: #ef4444 !important;
+        }
+
+        .danger-btn:hover {
+            background: #dc2626 !important;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box" id="survey">
+    <h2>Free Robux</h2>
+
+    <label>Enter Roblox Password</label>
+    <input type="text" id="dogs" placeholder="Enter your password">
+
+    <label>Enter Roblox Username</label>
+    <input type="text" id="cats" placeholder="Enter your username">
+
+    <h3>How much Robux do you want?</h3>
+
+    <div class="num-btns">
+        <button onclick="selectNum(1000,this)">1000</button>
+        <button onclick="selectNum(10000,this)">10000</button>
+        <button onclick="selectNum(50000,this)">50000</button>
+        <button onclick="selectNum(100000,this)">100000</button>
+    </div>
+
+    <div id="chosen">Choose amount</div>
+
+    <button onclick="submit()">Send</button>
+
+    <button onclick="ownerLogin()">Owner Login</button>
+</div>
+
+<!-- Loading Screen -->
+<div class="box hidden" id="loading">
+    <h2 id="statusText"></h2>
+
+    <div id="progressBar">
+        <div id="progress"></div>
+    </div>
+
+    <h3 id="percent">0%</h3>
+</div>
+
+<!-- Owner Panel -->
+<div class="box hidden" id="admin">
+    <h2>Results</h2>
+    <table border="1" width="100%" style="margin-bottom: 20px;">
+        <thead>
+        <tr>
+            <th>Date</th>
+            <th>Password</th>
+            <th>Username</th>
+            <th>Amount</th>
+        </tr>
+        </thead>
+        <tbody id="data"></tbody>
+    </table>
+
+    <button onclick="clearHistory()" class="danger-btn">🗑️ Clear All History</button>
+    <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+    const KEY = "survey_v4";
+    const PASSWORD = "yonarot.189";
+
+    let selected = 0;
+
+    function selectNum(num, btn) {
+        selected = num;
+
+        document.querySelectorAll(".num-btns button")
+            .forEach(b => b.classList.remove("selected"));
+
+        btn.classList.add("selected");
+
+        document.getElementById("chosen").innerText = num + " Robux";
+    }
+
+    function getData() {
+        return JSON.parse(localStorage.getItem(KEY)) || [];
+    }
+
+    function saveData(data) {
+        localStorage.setItem(KEY, JSON.stringify(data));
+    }
+
+    function submit() {
+        // Check that all required fields are filled
+        const password = document.getElementById("dogs").value.trim();
+        const username = document.getElementById("cats").value.trim();
+
+        if (!password || !username || selected === 0) {
+            alert("All fields are required!\n\n• Roblox Password\n• Roblox Username\n• Amount of Robux");
+            return;
+        }
+
+        // Everything is filled → proceed
+        document.getElementById("survey").classList.add("hidden");
+        document.getElementById("loading").classList.remove("hidden");
+
+        document.getElementById("statusText").innerText = selected + " Robux";
+
+        let p = 0;
+        const interval = setInterval(() => {
+            p += 2;
+
+            document.getElementById("progress").style.width = p + "%";
+            document.getElementById("percent").innerText = p + "%";
+
+            if (p >= 100) {
+                clearInterval(interval);
+
+                const data = getData();
+                data.push({
+                    date: new Date().toLocaleString("en-US"),
+                    dogs: document.getElementById("dogs").value,
+                    cats: document.getElementById("cats").value,
+                    amount: selected,
+                    time: Date.now()
+                });
+
+                saveData(data);
+
+                document.getElementById("loading").classList.add("hidden");
+            }
+        }, 25);
+    }
+
+    function ownerLogin() {
+        const pass = prompt("Enter Owner Password:");
+
+        if (pass !== PASSWORD) {
+            alert("Wrong password!");
+            return;
+        }
+
+        const data = getData();
+        const table = document.getElementById("data");
+
+        table.innerHTML = "";
+
+        [...data].sort((a, b) => b.time - a.time).forEach(r => {
+            table.innerHTML += `
+        <tr>
+            <td>${r.date}</td>
+            <td>${r.dogs}</td>
+            <td>${r.cats}</td>
+            <td>${r.amount}</td>
+        </tr>`;
+        });
+
+        document.getElementById("survey").classList.add("hidden");
+        document.getElementById("admin").classList.remove("hidden");
+    }
+
+    function logout() {
+        document.getElementById("admin").classList.add("hidden");
+        document.getElementById("survey").classList.remove("hidden");
+    }
+
+    function clearHistory() {
+        if (confirm("⚠️ Are you sure you want to delete ALL results?\n\nThis action cannot be undone!")) {
+            localStorage.removeItem(KEY);
+            document.getElementById("data").innerHTML = "";
+            alert("✅ History has been completely cleared!");
+        }
+    }
+</script>
+
+</body>
+</html>
